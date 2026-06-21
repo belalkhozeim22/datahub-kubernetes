@@ -1,0 +1,51 @@
+# Custom values for datahub-prerequisites chart (v0.3.0+)
+# Tuned for local development on a 10GB Docker Desktop cluster.
+#
+# Chart switched from Elasticsearch -> OpenSearch and from
+# Kafka+Zookeeper -> Kafka KRaft mode, so overrides target the
+# current component names.
+
+opensearch:
+  replicas: 1
+  minimumMasterNodes: 1
+  opensearchJavaOpts: "-Xmx512m -Xms512m"
+  antiAffinity: "soft"
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "1Gi"
+    limits:
+      cpu: "1500m"
+      memory: "1.5Gi"
+  persistence:
+    enabled: false
+
+# Neo4j stores graph lineage. Option 3 doesn't need lineage.
+# Saves ~1GB and ~30s startup time.
+neo4j-community:
+  enabled: false
+
+kafka:
+  controller:
+    replicaCount: 1
+    resources:
+      requests:
+        cpu: "100m"
+        memory: "512Mi"
+      limits:
+        cpu: "1000m"
+        memory: "1Gi"
+    persistence:
+      enabled: false
+
+mysql:
+  primary:
+    resources:
+      requests:
+        cpu: "100m"
+        memory: "256Mi"
+      limits:
+        cpu: "500m"
+        memory: "512Mi"
+    persistence:
+      enabled: false
