@@ -1,0 +1,70 @@
+# Custom values for the main DataHub chart
+# Goal: minimal footprint for local development on a 10GB cluster.
+# We keep only what Option 3 (governance automation) needs:
+#   - GMS (provides GraphQL API our CronJob will call)
+#   - Frontend (so we can manually create test datasets via UI)
+#   - System update job (initializes OpenSearch indices + MySQL schema)
+#
+# We disable everything else:
+#   - datahub-actions (event-driven stuff, not needed for CronJob approach)
+#   - prerequisites bundling (we installed prerequisites separately)
+#   - mae/mce consumers running as separate pods (GMS handles them by default)
+
+global:
+  # Tell DataHub to use our existing prerequisites
+  elasticsearch:
+    host: "opensearch-cluster-master"
+    port: "9200"
+    useSSL: "false"
+  kafka:
+    bootstrap:
+      server: "prerequisites-kafka-controller-0.prerequisites-kafka-controller-headless.datahub.svc.cluster.local:9092"
+    zookeeper:
+      server: ""
+    schemaregistry:
+      url: "http://prerequisites-cp-schema-registry:8081"
+  sql:
+    datasource:
+      host: "prerequisites-mysql:3306"
+      hostForMysqlClient: "prerequisites-mysql"
+      port: "3306"
+      url: "jdbc:mysql://prerequisites-mysql:3306/datahub?verifyServerCertificate=false&useSSL=true&useUnicode=yes&characterEncoding=UTF-8&enabledTLSProtocols=TLSv1.2"
+      driver: "com.mysql.cj.jdbc.Driver"
+      username: "root"
+      password:
+        secretRef: mysql-secrets
+        secretKey: mysql-root-password
+
+# Disable the action framework — not needed for Option 3
+acryl-datahub-actions:
+  enabled: false
+
+# Main API service. This is what our CronJob will hit.
+datahub-gms:
+  resources:
+    requests:
+      cpu: "200m"
+      memory: "1Gi"
+    limits:
+      cpu: "1500m"
+      memory: "1.5Gi"
+
+# UI for manually creating test datasets
+datahub-frontend:
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "256Mi"
+    limits:
+      cpu: "500m"
+      memory: "512Mi"
+
+# One-time setup job that creates indices and schema
+datahub-system-update:
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "256Mi"
+    limits:
+      cpu: "500m"
+      memory: "512Mi"
