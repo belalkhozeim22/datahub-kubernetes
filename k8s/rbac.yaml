@@ -1,0 +1,8 @@
+# Dedicated ServiceAccount. The job only makes HTTP calls to DataHub,
+# so no cluster RBAC is needed - but keeping a separate SA makes it easy
+# to audit and tighten later.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: orphan-tagger
+  namespace: governance
