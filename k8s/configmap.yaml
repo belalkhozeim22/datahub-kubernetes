@@ -8,6 +8,3 @@ data:
   TAG_NAME: "needs-owner"
   BATCH_SIZE: "100"
   LOG_LEVEL: "INFO"
-  # APPLY deliberately not set here.
-  # The CronJob spec sets it explicitly so the mutation intent is visible
-  # in Git. Forgetting it = safe dry-run, never accidental mutations.

@@ -1,4 +1,3 @@
-# multi-stage so the runtime image stays small
 
 FROM python:3.11-slim AS builder
 WORKDIR /build
@@ -9,8 +8,6 @@ RUN python -m venv /opt/venv && \
 
 FROM python:3.11-slim
 
-# Fixed UID so K8s runAsNonRoot can statically verify non-root.
-# Username is cosmetic, UID is what kubelet checks.
 RUN useradd --create-home --shell /bin/bash --uid 10001 app
 USER 10001
 WORKDIR /home/app
