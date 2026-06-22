@@ -1,0 +1,53 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: orphan-tagger
+  namespace: governance
+spec:
+  # hourly. tune for production
+  schedule: "0 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      # single attempt per scheduled run - failed runs visible in K8s history,
+      # next cron tick is the natural retry. avoids hammering DataHub on
+      # persistent errors.
+      backoffLimit: 0
+      template:
+        spec:
+          serviceAccountName: orphan-tagger
+          restartPolicy: Never
+          securityContext:
+            # explicit non-root UID. matches the Dockerfile so kubelet can
+            # statically verify before container start.
+            runAsUser: 10001
+            runAsGroup: 10001
+            runAsNonRoot: true
+            fsGroup: 10001
+          containers:
+            - name: tagger
+              image: orphan-tagger:0.1.0
+              imagePullPolicy: IfNotPresent
+              envFrom:
+                - configMapRef:
+                    name: orphan-tagger-config
+                - secretRef:
+                    name: orphan-tagger-secret
+              env:
+                # explicit APPLY - comment out for dry-run-only deployments
+                - name: APPLY
+                  value: "true"
+              resources:
+                requests:
+                  cpu: "50m"
+                  memory: "64Mi"
+                limits:
+                  cpu: "200m"
+                  memory: "128Mi"
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]

@@ -1,4 +1,4 @@
-# Python
+# python
 __pycache__/
 *.py[cod]
 *.egg-info/
@@ -6,11 +6,15 @@ __pycache__/
 venv/
 .env
 
-# IDE
+# editors
 .vscode/
 .idea/
 *.swp
 
-# Project-specific
+# os
+.DS_Store
+Thumbs.db
+
+# project
 k8s/secret.yaml
 *.log

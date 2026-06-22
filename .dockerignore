@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.git/
+.gitignore
+README.md
+k8s/
+scripts/
+datahub-deploy/
+.DS_Store
+.env
+*.log

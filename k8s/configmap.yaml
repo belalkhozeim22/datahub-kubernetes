@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: orphan-tagger-config
+  namespace: governance
+data:
+  DATAHUB_GMS_URL: "http://host.docker.internal:8080"
+  TAG_NAME: "needs-owner"
+  BATCH_SIZE: "100"
+  LOG_LEVEL: "INFO"
+  # APPLY deliberately not set here.
+  # The CronJob spec sets it explicitly so the mutation intent is visible
+  # in Git. Forgetting it = safe dry-run, never accidental mutations.
